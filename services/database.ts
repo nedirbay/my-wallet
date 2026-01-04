@@ -135,12 +135,6 @@ class DatabaseService {
   private async insertDefaultCategories(): Promise<void> {
     if (!this.db) throw new Error('Database not initialized');
 
-    const existingCategories = await this.db.getAllAsync('SELECT * FROM categories LIMIT 1');
-    if (existingCategories.length > 0) {
-      console.log('Categories already exist, skipping insertion');
-      return;
-    }
-
     const defaultCategories = [
       // NECESSARY
       { name: 'Iýmit', type: CategoryType.NECESSARY, expenseType: ExpenseType.FOOD, icon: '🍽️', color: '#10B981' },
@@ -157,16 +151,29 @@ class DatabaseService {
       // SAVINGS
       { name: 'Tygşyt', type: CategoryType.SAVINGS, expenseType: ExpenseType.OTHER, icon: '💰', color: '#3B82F6' },
       { name: 'Maýa goýum', type: CategoryType.SAVINGS, expenseType: ExpenseType.OTHER, icon: '📈', color: '#2563EB' },
+
+      // INCOME
+      { name: 'Aýlyk', type: CategoryType.INCOME, expenseType: ExpenseType.OTHER, icon: '💵', color: '#10B981' },
+      { name: 'Goşmaça gazanç', type: CategoryType.INCOME, expenseType: ExpenseType.OTHER, icon: '🤝', color: '#34D399' },
+      { name: 'Sowgat', type: CategoryType.INCOME, expenseType: ExpenseType.OTHER, icon: '🎁', color: '#6EE7B7' },
+      { name: 'Başga', type: CategoryType.INCOME, expenseType: ExpenseType.OTHER, icon: '✨', color: '#A7F3D0' },
     ];
 
     for (const category of defaultCategories) {
-      await this.db.runAsync(
-        'INSERT INTO categories (name, type, expenseType, icon, color) VALUES (?, ?, ?, ?, ?)',
-        [category.name, category.type, category.expenseType, category.icon, category.color]
+      // Check if category exists
+      const existing = await this.db.getFirstAsync(
+        'SELECT id FROM categories WHERE name = ? AND type = ?',
+        [category.name, category.type]
       );
-    }
 
-    console.log('Default categories inserted');
+      if (!existing) {
+        await this.db.runAsync(
+          'INSERT INTO categories (name, type, expenseType, icon, color) VALUES (?, ?, ?, ?, ?)',
+          [category.name, category.type, category.expenseType, category.icon, category.color]
+        );
+        console.log(`Inserted category: ${category.name}`);
+      }
+    }
   }
 
   private async insertDefaultSettings(): Promise<void> {

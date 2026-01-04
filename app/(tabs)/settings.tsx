@@ -30,6 +30,23 @@ export default function SettingsScreen() {
     }
   };
 
+  const toggleSetting = async (key: keyof Settings) => {
+    if (!settings) return;
+    
+    // For boolean toggles
+    if (key === 'roundingUpEnabled' || key === 'notificationsEnabled') {
+      const newValue = !settings[key];
+      const newSettings = { ...settings, [key]: newValue };
+      
+      try {
+        await databaseService.updateSettings(newSettings);
+        setSettings(newSettings);
+      } catch (error) {
+        console.error('Failed to update settings:', error);
+      }
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView style={styles.scrollView}>
@@ -58,23 +75,35 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Aýratynlyklar</Text>
         
-        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Pressable 
+          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
+          onPress={() => toggleSetting('roundingUpEnabled')}
+        >
           <View style={styles.row}>
             <Text style={[styles.label, { color: colors.icon }]}>Tegeleklemek</Text>
-            <Text style={[styles.value, { color: colors.text }]}>
-              {settings?.roundingUpEnabled ? 'Işjeň' : 'Işjeň däl'}
-            </Text>
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+               <Text style={[styles.value, { color: settings?.roundingUpEnabled ? colors.tint : colors.icon }]}>
+                 {settings?.roundingUpEnabled ? 'Işjeň' : 'Işjeň däl'}
+               </Text>
+               <Text>{settings?.roundingUpEnabled ? '✅' : '⬜'}</Text>
+            </View>
           </View>
-        </View>
+        </Pressable>
 
-        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Pressable 
+          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
+          onPress={() => toggleSetting('notificationsEnabled')}
+        >
           <View style={styles.row}>
             <Text style={[styles.label, { color: colors.icon }]}>Bildirişler</Text>
-            <Text style={[styles.value, { color: colors.text }]}>
-              {settings?.notificationsEnabled ? 'Işjeň' : 'Işjeň däl'}
-            </Text>
+             <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+               <Text style={[styles.value, { color: settings?.notificationsEnabled ? colors.tint : colors.icon }]}>
+                 {settings?.notificationsEnabled ? 'Işjeň' : 'Işjeň däl'}
+               </Text>
+               <Text>{settings?.notificationsEnabled ? '✅' : '⬜'}</Text>
+            </View>
           </View>
-        </View>
+        </Pressable>
       </View>
 
       <View style={styles.section}>

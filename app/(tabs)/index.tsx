@@ -75,7 +75,7 @@ export default function HomeScreen() {
         style={[styles.addButton, { backgroundColor: colors.tint }]}
         onPress={() => router.push('/add-expense')}
       >
-        <Text style={styles.addButtonText}>+ Çykdajy goş</Text>
+        <Text style={styles.addButtonText}>+ Amal goş</Text>
       </Pressable>
 
       {/* Category Budget Overview */}

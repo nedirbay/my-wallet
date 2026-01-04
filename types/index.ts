@@ -1,9 +1,10 @@
 // Type definitions for MyWallet app
 
 export enum CategoryType {
-  NECESSARY = "NECESSARY", // Zerur çykdajylar
-  DISCRETIONARY = "DISCRETIONARY", // Isleg çykdajylary
-  SAVINGS = "SAVINGS", // Maýa goýum/Tygşyt
+  NECESSARY = 'necessary',
+  DISCRETIONARY = 'discretionary',
+  SAVINGS = 'savings',
+  INCOME = 'income',
 }
 
 export enum ExpenseType {

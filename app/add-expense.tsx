@@ -20,6 +20,7 @@ export default function AddExpenseModal() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   
+  const [transactionType, setTransactionType] = useState<'expense' | 'income'>('expense');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
@@ -43,9 +44,9 @@ export default function AddExpenseModal() {
   const handleCategorySelect = (categoryId: number) => {
     setSelectedCategory(categoryId);
     
-    // Check if discretionary category
+    // Check if discretionary category (only for expenses)
     const category = categories.find(c => c.id === categoryId);
-    if (category?.type === CategoryType.DISCRETIONARY) {
+    if (transactionType === 'expense' && category?.type === CategoryType.DISCRETIONARY) {
       setShowWarning(true);
     } else {
       setShowWarning(false);
@@ -65,13 +66,16 @@ export default function AddExpenseModal() {
     }
 
     try {
+      // Only apply rounding for expenses if enabled
+      const shouldRound = transactionType === 'expense' && (settings?.roundingUpEnabled || false);
+      
       const roundingResult = RoundingUpService.applyRounding(
         amountNumber,
-        settings?.roundingUpEnabled || false
+        shouldRound
       );
 
       await databaseService.addExpense({
-        amount: roundingResult.finalAmount,
+        amount: roundingResult.finalAmount, // This is always positive. Logic determines if it's income/expense based on category type
         roundedAmount: roundingResult.displayAmount,
         categoryId: selectedCategory,
         description,
@@ -82,22 +86,29 @@ export default function AddExpenseModal() {
 
       router.back();
     } catch (error) {
-      console.error('Failed to add expense:', error);
-      Alert.alert('Ýalňyşlyk', 'Çykdajy goşup bolmady');
+      console.error('Failed to add transaction:', error);
+      Alert.alert('Ýalňyşlyk', 'Amaly ýatda saklap bolmady');
     }
   };
 
-  const groupedCategories: Record<CategoryType, Category[]> = {
+  const expenseCategories = {
     [CategoryType.NECESSARY]: categories.filter(c => c.type === CategoryType.NECESSARY),
     [CategoryType.DISCRETIONARY]: categories.filter(c => c.type === CategoryType.DISCRETIONARY),
     [CategoryType.SAVINGS]: categories.filter(c => c.type === CategoryType.SAVINGS),
   };
 
-  const categoryTypeLabels = {
+  const incomeCategories = {
+    [CategoryType.INCOME]: categories.filter(c => c.type === CategoryType.INCOME),
+  };
+
+  const categoryTypeLabels: Record<string, string> = {
     [CategoryType.NECESSARY]: 'Zerur çykdajylar',
     [CategoryType.DISCRETIONARY]: 'Isleg çykdajylary',
     [CategoryType.SAVINGS]: 'Tygşyt/Maýa goýum',
+    [CategoryType.INCOME]: 'Girdeji çeşmeleri',
   };
+
+  const activeGroups = transactionType === 'expense' ? expenseCategories : incomeCategories;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
@@ -105,13 +116,55 @@ export default function AddExpenseModal() {
         <Pressable onPress={() => router.back()}>
           <Text style={[styles.cancelButton, { color: colors.tint }]}>Ýatyr</Text>
         </Pressable>
-        <Text style={[styles.title, { color: colors.text }]}>Täze çykdajy</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Täze amal</Text>
         <Pressable onPress={handleSave}>
           <Text style={[styles.saveButton, { color: colors.tint }]}>Ýatda sakla</Text>
         </Pressable>
       </View>
 
       <ScrollView style={styles.content}>
+        {/* Transaction Type Toggle */}
+        <View style={[styles.toggleContainer, { backgroundColor: colors.card }]}>
+          <Pressable
+            style={[
+              styles.toggleButton,
+              transactionType === 'expense' && { backgroundColor: colors.tint },
+            ]}
+            onPress={() => {
+              setTransactionType('expense');
+              setSelectedCategory(null);
+            }}
+          >
+            <Text
+              style={[
+                styles.toggleText,
+                { color: transactionType === 'expense' ? '#fff' : colors.text },
+              ]}
+            >
+              Çykdajy
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[
+              styles.toggleButton,
+              transactionType === 'income' && { backgroundColor: '#10B981' }, // Green for income
+            ]}
+            onPress={() => {
+              setTransactionType('income');
+              setSelectedCategory(null);
+            }}
+          >
+            <Text
+              style={[
+                styles.toggleText,
+                { color: transactionType === 'income' ? '#fff' : colors.text },
+              ]}
+            >
+              Girdeji
+            </Text>
+          </Pressable>
+        </View>
+
         {/* Amount Input */}
         <View style={styles.section}>
           <Text style={[styles.label, { color: colors.text }]}>Mukdar (TMT)</Text>
@@ -123,7 +176,7 @@ export default function AddExpenseModal() {
             placeholderTextColor={colors.icon}
             keyboardType="decimal-pad"
           />
-          {settings?.roundingUpEnabled && amount && (
+          {transactionType === 'expense' && !!settings?.roundingUpEnabled && amount && (
             <Text style={[styles.hint, { color: colors.info }]}>
               💡 Tegelek: {RoundingUpService.calculateRounding(parseFloat(amount) || 0).roundedAmount.toFixed(2)} TMT 
               (Tygşyt: {RoundingUpService.calculateRounding(parseFloat(amount) || 0).savings.toFixed(2)} TMT)
@@ -138,14 +191,14 @@ export default function AddExpenseModal() {
             style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }]}
             value={description}
             onChangeText={setDescription}
-            placeholder="Näme satyn aldyňyz?"
+            placeholder={transactionType === 'expense' ? "Näme satyn aldyňyz?" : "Nireden geldi?"}
             placeholderTextColor={colors.icon}
             multiline
           />
         </View>
 
         {/* Warning for discretionary spending */}
-        {showWarning && (
+        {showWarning && transactionType === 'expense' && (
           <View style={[styles.warningBox, { backgroundColor: colors.warning + '20', borderColor: colors.warning }]}>
             <Text style={[styles.warningText, { color: colors.warning }]}>
               ⚠️ Bu hakykatdan hem gerekmi?
@@ -160,10 +213,10 @@ export default function AddExpenseModal() {
         <View style={styles.section}>
           <Text style={[styles.label, { color: colors.text }]}>Kategoriýa</Text>
           
-          {Object.entries(groupedCategories).map(([type, cats]) => (
+          {Object.entries(activeGroups).map(([type, cats]) => (
             <View key={type} style={styles.categoryGroup}>
               <Text style={[styles.categoryGroupLabel, { color: colors.icon }]}>
-                {categoryTypeLabels[type as CategoryType]}
+                {categoryTypeLabels[type]}
               </Text>
               <View style={styles.categoryGrid}>
                 {cats.map(category => (
@@ -172,8 +225,12 @@ export default function AddExpenseModal() {
                     style={[
                       styles.categoryButton,
                       {
-                        backgroundColor: selectedCategory === category.id ? colors.tint : colors.card,
-                        borderColor: selectedCategory === category.id ? colors.tint : colors.border,
+                        backgroundColor: selectedCategory === category.id 
+                          ? (transactionType === 'income' ? '#10B981' : colors.tint) 
+                          : colors.card,
+                        borderColor: selectedCategory === category.id 
+                          ? (transactionType === 'income' ? '#10B981' : colors.tint) 
+                          : colors.border,
                       },
                     ]}
                     onPress={() => handleCategorySelect(category.id)}
@@ -192,6 +249,12 @@ export default function AddExpenseModal() {
               </View>
             </View>
           ))}
+          
+          {Object.keys(activeGroups).length === 0 && transactionType === 'income' && categories.length === 0 && (
+            <Text style={{color: colors.text, textAlign: 'center'}}>
+               Kategoriýalar ýüklenýär ýa-da tapylmady. Ýaňy goşulan bolsa, programma täzeden başladyň.
+            </Text>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -199,6 +262,22 @@ export default function AddExpenseModal() {
 }
 
 const styles = StyleSheet.create({
+  toggleContainer: {
+    flexDirection: 'row',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 24,
+  },
+  toggleButton: {
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  toggleText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
   container: {
     flex: 1,
   },
