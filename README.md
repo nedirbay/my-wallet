@@ -1,50 +1,102 @@
-# Welcome to your Expo app 👋
+# MyWallet
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**MyWallet** is a comprehensive personal finance tracking application built with React Native and Expo. It helps you track your income and expenses, manage budgets, set saving goals, and visualize your financial health with intuitive analytics.
 
-## Get started
+The application allows users to override defaults, categorize transactions, and provides intelligent features like "Rounding Up" to boost savings. Note: The application interface is primarily in Turkmen (Türkmençe).
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Dashboard**: View daily budget allowance based on income and fixed expenses.
+- **Transaction Tracking**:
+  - Add Expenses and Incomes with categories.
+  - Support for "Rounding Up" expenses (virtual savings).
+  - Edit and Delete capability for all transactions.
+- **Explore & Filters**:
+  - View transaction history by Date (Day, Week, Month, Year).
+  - Filter by Type (All, Expense, Income).
+  - Visual breakdown of categories.
+- **Analytics**:
+  - Monthly reports including Total Income, Total Expenses, and Net Balance.
+  - Category-wise spending breakdown with progress bars.
+- **Goals**:
+  - Create Savings Goals (e.g., "New Phone").
+  - Add contributions to goals and track progress.
+- **Smart Features**:
+  - **Daily Budget**: Automatically calculates how much you can spend per day to last the month.
+  - **Recurring Payments**: Track subscriptions and fixed bills.
+- **Settings**:
+  - Toggle Rounding Up and Notifications features.
+  - Export data to CSV for external analysis.
+- **Offline First**: All data is stored locally using SQLite.
 
-2. Start the app
+## Tech Stack
 
-   ```bash
-   npx expo start
-   ```
+- **Framework**: [Expo](https://expo.dev) (React Native)
+- **Language**: TypeScript
+- **Routing**: [Expo Router](https://docs.expo.dev/router/introduction)
+- **Database**: [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/)
+- **Styling**: React Native StyleSheet with Theming support (Dark/Light mode).
 
-In the output, you'll find options to open the app in a
+## Getting Started
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Prerequisites
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Node.js (LTS version recommended)
+- npm or yarn
 
-## Get a fresh project
+### Installation
 
-When you're ready, run:
+1.  Clone the repository:
 
-```bash
-npm run reset-project
-```
+    ```bash
+    git clone https://github.com/yourusername/MyWallet.git
+    cd MyWallet
+    ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+2.  Install dependencies:
 
-## Learn more
+    ```bash
+    npm install
+    ```
 
-To learn more about developing your project with Expo, look at the following resources:
+3.  Start the application:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+    ```bash
+    npx expo start
+    ```
 
-## Join the community
+4.  Run on your device:
+    - Download the **Expo Go** app on iOS or Android.
+    - Scan the QR code displayed in your terminal.
 
-Join our community of developers creating universal apps.
+## Project Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **app/**: Contains the main application screens and navigation structure (File-based routing).
+  - **(tabs)**: Main tab navigation (Home, Explore, Analytics, Goals, Settings).
+  - `add-expense.tsx`, `edit-transaction.tsx`, `add-goal.tsx`, etc.: Modal screens.
+- **components/**: Reusable UI components (`ThemedText`, `ThemedView`, etc.).
+- **constants/**: Theme colors and configuration.
+- **hooks/**: Custom React hooks (`useExpenses`, `useBudget`, `useColorScheme`).
+- **services/**: Core business logic and data access.
+  - `database.ts`: SQLite database singleton wrapper.
+  - `roundingUp.ts`: Logic for the rounding-up savings feature.
+  - `exportData.ts`: CSV export functionality.
+- **types/**: TypeScript interfaces and Enums.
+
+## Key Features Guide
+
+### 1. Rounding Up (Tegeleklemek)
+
+When enabled, expenses like 12.40 TMT are "rounded up" to 13.00 TMT. The difference (0.60 TMT) is tracked as "Savings". This simulates the "spare change" saving method.
+
+### 2. Daily Budget Calculation
+
+The app calculates your **Remaining Budget** for the month (Income - Fixed Expenses - Spent). It then divides this by the **Remaining Days** in the month to show a "Safe to Spend" daily amount.
+
+### 3. Goals
+
+Set a target (e.g., 5000 TMT). You can manually "Add Contribution" to this goal. The progress bar visualizes how close you are to achieving it.
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
