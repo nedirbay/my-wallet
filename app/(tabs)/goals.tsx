@@ -40,7 +40,14 @@ export default function GoalsScreen() {
              goals.map(goal => {
                const progress = Math.min((goal.currentAmount / goal.targetAmount) * 100, 100);
                return (
-                 <View key={goal.id} style={[styles.goalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                 <Pressable 
+                    key={goal.id} 
+                    style={[styles.goalCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+                    onPress={() => router.push({
+                      pathname: '/add-goal-contribution',
+                      params: { goalId: goal.id, goalName: goal.name }
+                    })}
+                 >
                     <View style={styles.goalHeader}>
                        <Text style={styles.goalIcon}>{goal.icon}</Text>
                        <View style={{flex: 1}}>
@@ -54,7 +61,7 @@ export default function GoalsScreen() {
                     <View style={styles.progressBarBg}>
                        <View style={[styles.progressBarFill, { width: `${progress}%`, backgroundColor: goal.color }]} />
                     </View>
-                 </View>
+                 </Pressable>
                );
              })
           )}

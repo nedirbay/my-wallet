@@ -2,7 +2,8 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useExpenses } from '@/hooks/useExpenses';
 import { CategoryType } from '@/types';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -43,7 +44,13 @@ export default function ExpensesScreen() {
       break;
   }
 
-  const { expenses, categories } = useExpenses(startDate, endDate);
+  const { expenses, categories, refreshExpenses } = useExpenses(startDate, endDate);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshExpenses();
+    }, [refreshExpenses])
+  );
 
   // Filter expenses by type
   const filteredExpenses = expenses.filter(expense => {
@@ -174,9 +181,10 @@ export default function ExpensesScreen() {
                   const name = category?.name ? String(category.name) : 'Unknown';
 
                   return (
-                    <View
+                    <Pressable
                       key={String(expense.id)}
                       style={[styles.expenseCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+                      onPress={() => router.push({ pathname: '/edit-transaction', params: { id: expense.id.toString() } })}
                     >
                       <View style={styles.expenseLeft}>
                         <Text style={styles.categoryIcon}>{icon}</Text>
@@ -202,7 +210,7 @@ export default function ExpensesScreen() {
                       ]}>
                         {isIncome ? '+' : ''}{Number(expense.amount).toFixed(2)} TMT
                       </Text>
-                    </View>
+                    </Pressable>
                   );
                 })}
               </View>

@@ -244,6 +244,12 @@ class DatabaseService {
     return result as Expense[];
   }
 
+  async getExpenseById(id: number): Promise<Expense | null> {
+    if (!this.db) throw new Error('Database not initialized');
+    const result = await this.db.getFirstAsync<Expense>('SELECT * FROM expenses WHERE id = ?', [id]);
+    return result || null;
+  }
+
   async updateExpense(id: number, updates: Partial<Expense>): Promise<void> {
     if (!this.db) throw new Error('Database not initialized');
     const fields = Object.keys(updates).filter(k => k !== 'id');
