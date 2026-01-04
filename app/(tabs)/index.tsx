@@ -4,8 +4,8 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { useExpenses } from '@/hooks/useExpenses';
 import { databaseService } from '@/services/database';
 import { RecurringPayment } from '@/types';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,11 +16,16 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [upcomingPayments, setUpcomingPayments] = useState<RecurringPayment[]>([]);
   const today = new Date().toISOString().split('T')[0];
-  const { expenses } = useExpenses(today, today);
+  const { expenses, refreshExpenses } = useExpenses(today, today);
 
-  useEffect(() => {
-    loadUpcomingPayments();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      refreshBudget();
+      loadUpcomingPayments();
+      refreshExpenses();
+    }, [])
+  );
+
 
   const loadUpcomingPayments = async () => {
     const payments = await databaseService.getAllRecurringPayments();

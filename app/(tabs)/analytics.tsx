@@ -2,7 +2,8 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useExpenses } from '@/hooks/useExpenses';
 import { CategoryType } from '@/types';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,7 +18,13 @@ export default function AnalyticsScreen() {
   const startDate = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-01`;
   const endDate = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-31`; // Approx
   
-  const { expenses, categories } = useExpenses(startDate, endDate);
+  const { expenses, categories, refreshExpenses } = useExpenses(startDate, endDate);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshExpenses();
+    }, [refreshExpenses])
+  );
 
   // Calculate totals
   const totalIncome = expenses.reduce((sum, e) => {
